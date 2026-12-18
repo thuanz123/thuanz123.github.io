@@ -67,7 +67,7 @@ div.lazy {
     font-family: Courier, monospace;
 }
 
-/* Glitching hobby word in the bio (assets/js/glitch-words.js). Two colored copies of the word
+/* Typed + glitching hobby word in the bio (assets/js/glitch-words.js). Two colored copies of the word
    (::before red, ::after cyan) are multiplied over the text and sliced with clip-path while
    .is-glitching is set, so they read as an RGB split on the white card. */
 .glitch-word {
