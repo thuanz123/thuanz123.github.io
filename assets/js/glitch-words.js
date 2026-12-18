@@ -12,14 +12,14 @@
   if (!words || !words.length) return;
 
   var START = 600;       // ms before the first word starts typing
-  var TYPE = 100;        // ms per typed letter
-  var FLICKER = 50;      // ms a new letter shows as a random glyph
+  var TYPE = 150;        // ms per typed letter
+  var FLICKER = 75;      // ms a new letter shows as a random glyph
   var CORRUPT = 0.3;     // chance per frame that a typed letter shows as a random glyph
   var MAX_CORRUPT = 2;   // most typed letters glitched at once
-  var HOLD = 800;        // ms the full word stays still
-  var GLITCH = 450;      // ms of glitching out
-  var GAP = 150;         // ms of empty space before the next word
-  var FRAME = 40;        // ms per glitch frame
+  var HOLD = 1200;       // ms the full word stays still
+  var GLITCH = 650;      // ms of glitching out
+  var GAP = 250;         // ms of empty space before the next word
+  var FRAME = 60;        // ms per glitch frame
   var GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@01".split("");
   var LOOKALIKES = {
     a: ["@", "4", "\u03b1", "\u03bb", "\u2202"],
