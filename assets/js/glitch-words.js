@@ -1,6 +1,6 @@
 // Types the hobby words in the bio one after another, with the RGB-split layers in global.css
 // flickering while it types; each new letter shows as a look-alike symbol before it settles,
-// and every already-typed letter keeps flickering between look-alikes until the word is done.
+// and three random typed letters show as look-alikes on every frame until the word is done.
 // After a short hold the word glitches out (scrambles into random symbols and collapses) and
 // the next word types in. With reduced motion the words simply swap.
 (function () {
@@ -14,7 +14,7 @@
   var START = 600;       // ms before the first word starts typing
   var TYPE = 150;        // ms per typed letter
   var FLICKER = 75;      // ms a new letter shows as a look-alike
-  var CORRUPT = 1;       // chance per frame that each typed letter shows as a look-alike
+  var MAX_CORRUPT = 3;   // typed letters shown as look-alikes on each frame
   var HOLD = 1200;       // ms the full word stays still
   var GLITCH = 650;      // ms of glitching out
   var GAP = 250;         // ms of empty space before the next word
@@ -83,17 +83,20 @@
       }
       var typed = Math.floor(elapsed / TYPE) + 1;
       var newest = elapsed % TYPE < FLICKER;
+      // Up to MAX_CORRUPT random typed letters are look-alikes on each frame; the newest
+      // letter is always one of them while it flickers in.
+      var slots = [];
+      for (var k = 0; k < typed; k++) if (word.charAt(k) !== " " && !(newest && k === typed - 1)) slots.push(k);
+      var glitched = {};
+      var budget = MAX_CORRUPT;
+      if (newest && word.charAt(typed - 1) !== " ") { glitched[typed - 1] = true; budget--; }
+      for (var n = 0; n < budget && slots.length; n++) {
+        glitched[slots.splice(Math.floor(Math.random() * slots.length), 1)[0]] = true;
+      }
       var out = "";
       for (var i = 0; i < typed; i++) {
         var ch = word.charAt(i);
-        if (ch === " ") { out += ch; continue; }
-        // The newest letter starts as a symbol; every typed letter can glitch at random.
-        if ((i === typed - 1 && newest) ||
-            Math.random() < CORRUPT) {
-          out += glyphFor(ch);
-        } else {
-          out += ch;
-        }
+        out += glitched[i] ? glyphFor(ch) : ch;
       }
       show(out);
       setTimeout(frame, FRAME);
