@@ -5,7 +5,7 @@ selected:       false
 pub:            "European Conference on Computer Vision (ECCV)"
 abstract: >-
   An improved SwiftBrush that makes the one-step diffusion student beat its multi-step teacher.
-cover:          /assets/images/covers/swiftbrushv2.gif
+cover:          /assets/images/covers/swiftbrushv2.webp
 authors:
   - trungdt
   - thuannh*

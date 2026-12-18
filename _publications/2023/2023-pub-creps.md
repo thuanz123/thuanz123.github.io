@@ -5,7 +5,7 @@ selected:       true
 pub:            "Conference on Computer Vision and Pattern Recognition (CVPR)"
 abstract: >-
   An efficient and geometry-invariant generator for synthesizing high-resolution images without using spatial convolutions or a coarse-to-fine design.
-cover:          /assets/images/covers/creps.gif
+cover:          /assets/images/covers/creps.webp
 authors:
 - thuannh*
 - thanhlv*

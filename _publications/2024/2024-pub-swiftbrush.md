@@ -8,7 +8,7 @@ pub:            "Conference on Computer Vision and Pattern Recognition (CVPR)"
 # pub_last:       ' <span class="badge badge-pill badge-publication badge-success">Spotlight</span>'
 abstract: >-
   An image-free distillation method that transforms multi-step text-to-image diffusion models into one-step generators.
-cover:          /assets/images/covers/swiftbrush.gif
+cover:          /assets/images/covers/swiftbrush.webp
 authors:
   - thuannh
   - anhtt

@@ -5,7 +5,7 @@ selected:       false
 pub:            "AI for Content Creation Workshop (CVPR)"
 abstract: >-
   A hybrid 3D representation of volume and triplane for efficient novel-view synthesis from few views.
-cover:          /assets/images/covers/liftrefine.gif
+cover:          /assets/images/covers/liftrefine.webp
 authors:
   - tungdt
   - thuannh
