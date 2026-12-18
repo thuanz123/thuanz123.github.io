@@ -67,70 +67,61 @@ div.lazy {
     font-family: Courier, monospace;
 }
 
-@keyframes changeLetter {
-  0% {content: "";}
-  2% {content: "g";}
-  4% {content: "gy";}
-  6% {content: "gym";}
-  8% {content: "gymm";}
-  10% {content: "gymme";}
-  12% {content: "gymmer.";}
-  14% {content: "gymmer.";}
-  16% {content: "gymmer";}
-  18% {content: "gymme";}      
-  20% {content: "gymm";}
-  22% {content: "gym";}
-  24% {content: "gy";}
-  26% {content: "g";}
-  28% {content: "ga";}
-  30% {content: "gam";}
-  34% {content: "game";}
-  36% {content: "gamer";}
-  38% {content: "gamer.";}
-  40% {content: "gamer.";}
-  42% {content: "gamer";}
-  44% {content: "game";}
-  46% {content: "gam";}
-  48% {content: "gam";}
-  50% {content: "ga";}
-  52% {content: "g";}
-  54% {content: "";}
-  56% {content: "m";}
-  58% {content: "ma";}
-  60% {content: "man";}
-  62% {content: "mang";}
-  64% {content: "manga";}
-  66% {content: "manga ";}
-  68% {content: "manga n";}
-  70% {content: "manga ne";}
-  72% {content: "manga ner";}
-  74% {content: "manga nerd";}
-  78% {content: "manga nerd.";}
-  80% {content: "manga nerd.";}
-  82% {content: "manga nerd";}
-  84% {content: "manga ner";}
-  86% {content: "manga ne";}
-  88% {content: "manga n";}
-  90% {content: "manga ";}
-  92% {content: "manga";}
-  94% {content: "mang";}
-  96% {content: "man";}
-  98% {content: "ma";}
-  100% {content: "m";}
+/* Glitching hobby word in the bio (assets/js/glitch-words.js). Two colored copies of the word
+   (::before red, ::after cyan) are multiplied over the text and sliced with clip-path while
+   .is-glitching is set, so they read as an RGB split on the white card. */
+.glitch-word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
 }
-
-@keyframes cursor {
-  0% {content: "";}
-  50% {content: "_";}
-  100% {content: "";}
+.glitch-word::before,
+.glitch-word::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
-.letter-changer::before {
-  animation: changeLetter 6s linear 1s infinite normal forwards;
-  content: "";
+.glitch-word::before { color: #ff2a6d; }
+.glitch-word::after  { color: #05d9e8; }
+.glitch-word.is-glitching { animation: glitch-jitter 0.3s steps(2, end) infinite; }
+.glitch-word.is-glitching::before {
+  opacity: 1;
+  animation: glitch-slice-a 0.45s steps(1, end) infinite;
 }
-.letter-changer::after {
-  animation: cursor 0.6s linear 2.2s 1 infinite normal forwards, cursor 0.6s linear 4s 3 infinite normal forwards;
-  content: "_";
+.glitch-word.is-glitching::after {
+  opacity: 1;
+  animation: glitch-slice-b 0.4s steps(1, end) infinite reverse;
+}
+@keyframes glitch-jitter {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-1px, 1px) skewX(-6deg); }
+  50%  { transform: translate(1px, -1px); }
+  75%  { transform: translate(-1px, 0) skewX(4deg); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes glitch-slice-a {
+  0%   { clip-path: inset(10% 0 60% 0); transform: translate(-3px, 0); }
+  20%  { clip-path: inset(70% 0 5% 0);  transform: translate(2px, 0); }
+  40%  { clip-path: inset(35% 0 40% 0); transform: translate(-2px, 0); }
+  60%  { clip-path: inset(0 0 80% 0);   transform: translate(3px, 0); }
+  80%  { clip-path: inset(55% 0 20% 0); transform: translate(-1px, 0); }
+  100% { clip-path: inset(20% 0 50% 0); transform: translate(2px, 0); }
+}
+@keyframes glitch-slice-b {
+  0%   { clip-path: inset(60% 0 15% 0); transform: translate(3px, 0); }
+  25%  { clip-path: inset(5% 0 70% 0);  transform: translate(-2px, 0); }
+  50%  { clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+  75%  { clip-path: inset(80% 0 0 0);   transform: translate(-3px, 0); }
+  100% { clip-path: inset(25% 0 45% 0); transform: translate(1px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch-word.is-glitching,
+  .glitch-word.is-glitching::before,
+  .glitch-word.is-glitching::after { animation: none; opacity: 0; }
 }
 
 /* Interactive 3D portrait (assets/js/avatar3d.js). The <img> is a still render of it: it shows
