@@ -1,6 +1,6 @@
 // Types the hobby words in the bio one after another, with the RGB-split layers in global.css
 // flickering while it types; each new letter shows as a look-alike symbol before it settles,
-// and a few already-typed letters glitch into look-alikes at random.
+// and every already-typed letter can glitch into a look-alike at random.
 // After a short hold the word glitches out (scrambles into random symbols and collapses) and
 // the next word types in. With reduced motion the words simply swap.
 (function () {
@@ -13,9 +13,8 @@
 
   var START = 600;       // ms before the first word starts typing
   var TYPE = 150;        // ms per typed letter
-  var FLICKER = 75;      // ms a new letter shows as a random glyph
-  var CORRUPT = 0.3;     // chance per frame that a typed letter shows as a random glyph
-  var MAX_CORRUPT = 2;   // most typed letters glitched at once
+  var FLICKER = 75;      // ms a new letter shows as a look-alike
+  var CORRUPT = 0.3;     // chance per frame that each typed letter shows as a look-alike
   var HOLD = 1200;       // ms the full word stays still
   var GLITCH = 650;      // ms of glitching out
   var GAP = 250;         // ms of empty space before the next word
@@ -84,16 +83,14 @@
       }
       var typed = Math.floor(elapsed / TYPE) + 1;
       var newest = elapsed % TYPE < FLICKER;
-      var corrupted = 0;
       var out = "";
       for (var i = 0; i < typed; i++) {
         var ch = word.charAt(i);
         if (ch === " ") { out += ch; continue; }
-        // The newest letter starts as a symbol; a few earlier letters glitch at random.
+        // The newest letter starts as a symbol; every typed letter can glitch at random.
         if ((i === typed - 1 && newest) ||
-            (corrupted < MAX_CORRUPT && Math.random() < CORRUPT)) {
+            Math.random() < CORRUPT) {
           out += glyphFor(ch);
-          if (i !== typed - 1) corrupted++;
         } else {
           out += ch;
         }
