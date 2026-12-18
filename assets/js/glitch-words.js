@@ -1,6 +1,6 @@
 // Types the hobby words in the bio one after another, with the RGB-split layers in global.css
 // flickering while it types; each new letter shows as a look-alike symbol before it settles,
-// and every already-typed letter can glitch into a look-alike at random.
+// and every already-typed letter keeps flickering between look-alikes until the word is done.
 // After a short hold the word glitches out (scrambles into random symbols and collapses) and
 // the next word types in. With reduced motion the words simply swap.
 (function () {
@@ -14,7 +14,7 @@
   var START = 600;       // ms before the first word starts typing
   var TYPE = 150;        // ms per typed letter
   var FLICKER = 75;      // ms a new letter shows as a look-alike
-  var CORRUPT = 0.3;     // chance per frame that each typed letter shows as a look-alike
+  var CORRUPT = 1;       // chance per frame that each typed letter shows as a look-alike
   var HOLD = 1200;       // ms the full word stays still
   var GLITCH = 650;      // ms of glitching out
   var GAP = 250;         // ms of empty space before the next word
