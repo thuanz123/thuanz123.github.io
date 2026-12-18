@@ -18,7 +18,7 @@
   var HOLD = 1200;       // ms the full word stays still
   var GLITCH = 650;      // ms of glitching out
   var GAP = 250;         // ms of empty space before the next word
-  var FRAME = 60;        // ms per glitch frame
+  var FRAME = 90;        // ms per glitch frame
   var GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@01".split("");
   var LOOKALIKES = {
     a: ["@", "4", "\u03b1", "\u03bb", "\u2202"],
