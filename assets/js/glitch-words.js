@@ -15,7 +15,7 @@
   var TYPE = 100;        // ms per typed letter
   var FLICKER = 50;      // ms a new letter shows as a random glyph
   var CORRUPT = 0.3;     // chance per frame that a typed letter shows as a random glyph
-  var MAX_CORRUPT = 3;   // most typed letters glitched at once
+  var MAX_CORRUPT = 2;   // most typed letters glitched at once
   var HOLD = 800;        // ms the full word stays still
   var GLITCH = 450;      // ms of glitching out
   var GAP = 150;         // ms of empty space before the next word
