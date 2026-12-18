@@ -58,7 +58,8 @@
                             {{ site.data.profile.short_bio }}
                         </div>
                         
-                        <p>Besides research, I have a normal life too! For example, I am a <span class="words"></span><span class="letter-changer"></span></p>
+                        <p>Besides research, I have a normal life too! For example, I am a <span class="glitch-word" aria-hidden="true" data-words='["gymmer", "gamer", "manga nerd"]' data-text="gymmer">gymmer</span><span class="sr-only">gymmer, gamer and manga nerd</span>.</p>
+                        <script src="{{ '/assets/js/glitch-words.js' | relative_url }}"></script>
                         
                         {% if site.data.profile.cv_link %}
                             <a target="_blank" href="{{ site.data.profile.cv_link | relative_url }}"><i class="fas fa-file-alt"></i> Curriculum Vitae</a> <br/>
