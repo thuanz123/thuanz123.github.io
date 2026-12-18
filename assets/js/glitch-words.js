@@ -1,7 +1,7 @@
-// Types the hobby words in the bio one after another. Each new letter flickers as a random
-// glyph with a flash of the RGB split before it settles; after a short hold the word glitches
-// out (scrambles and collapses while the RGB-split layers in global.css flicker) and the next
-// word types in. With reduced motion the words simply swap.
+// Types the hobby words in the bio one after another, with the RGB-split layers in global.css
+// flickering while it types and each new letter showing as a random glyph before it settles.
+// After a short hold the word glitches out (scrambles and collapses) and the next word types
+// in. With reduced motion the words simply swap.
 (function () {
   var el = document.querySelector(".glitch-word");
   if (!el) return;
@@ -12,7 +12,7 @@
 
   var START = 600;       // ms before the first word starts typing
   var TYPE = 100;        // ms per typed letter
-  var FLICKER = 60;      // ms a new letter shows as a random glyph with the RGB split
+  var FLICKER = 50;      // ms a new letter shows as a random glyph
   var HOLD = 800;        // ms the full word stays still
   var GLITCH = 450;      // ms of glitching out
   var GAP = 150;         // ms of empty space before the next word
@@ -32,16 +32,15 @@
 
   function typeIn(word, done) {
     var i = 0;
+    el.classList.add("is-glitching");
     (function step() {
-      if (i >= word.length) { done(); return; }
+      if (i >= word.length) { el.classList.remove("is-glitching"); done(); return; }
       var typed = word.slice(0, i);
       var ch = word.charAt(i);
       i++;
       if (ch === " ") { show(typed + ch); setTimeout(step, TYPE); return; }
       show(typed + randomGlyph());
-      el.classList.add("is-glitching");
       setTimeout(function () {
-        el.classList.remove("is-glitching");
         show(typed + ch);
         setTimeout(step, TYPE - FLICKER);
       }, FLICKER);
