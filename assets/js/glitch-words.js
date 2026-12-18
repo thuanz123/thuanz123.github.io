@@ -1,5 +1,6 @@
 // Types the hobby words in the bio one after another, with the RGB-split layers in global.css
-// flickering while it types and each new letter showing as a random glyph before it settles.
+// flickering while it types; each new letter shows as a random glyph before it settles, and a
+// few already-typed letters glitch into random glyphs at random.
 // After a short hold the word glitches out (scrambles and collapses) and the next word types
 // in. With reduced motion the words simply swap.
 (function () {
@@ -13,6 +14,8 @@
   var START = 600;       // ms before the first word starts typing
   var TYPE = 100;        // ms per typed letter
   var FLICKER = 50;      // ms a new letter shows as a random glyph
+  var CORRUPT = 0.3;     // chance per frame that a typed letter shows as a random glyph
+  var MAX_CORRUPT = 3;   // most typed letters glitched at once
   var HOLD = 800;        // ms the full word stays still
   var GLITCH = 450;      // ms of glitching out
   var GAP = 150;         // ms of empty space before the next word
@@ -31,19 +34,35 @@
   }
 
   function typeIn(word, done) {
-    var i = 0;
+    var start = performance.now();
+    var length = word.length * TYPE;
     el.classList.add("is-glitching");
-    (function step() {
-      if (i >= word.length) { el.classList.remove("is-glitching"); done(); return; }
-      var typed = word.slice(0, i);
-      var ch = word.charAt(i);
-      i++;
-      if (ch === " ") { show(typed + ch); setTimeout(step, TYPE); return; }
-      show(typed + randomGlyph());
-      setTimeout(function () {
-        show(typed + ch);
-        setTimeout(step, TYPE - FLICKER);
-      }, FLICKER);
+    (function frame() {
+      var elapsed = performance.now() - start;
+      if (elapsed >= length) {
+        show(word);
+        el.classList.remove("is-glitching");
+        done();
+        return;
+      }
+      var typed = Math.floor(elapsed / TYPE) + 1;
+      var newest = elapsed % TYPE < FLICKER;
+      var corrupted = 0;
+      var out = "";
+      for (var i = 0; i < typed; i++) {
+        var ch = word.charAt(i);
+        if (ch === " ") { out += ch; continue; }
+        // The newest letter starts as a symbol; a few earlier letters glitch at random.
+        if ((i === typed - 1 && newest) ||
+            (corrupted < MAX_CORRUPT && Math.random() < CORRUPT)) {
+          out += randomGlyph();
+          if (i !== typed - 1) corrupted++;
+        } else {
+          out += ch;
+        }
+      }
+      show(out);
+      setTimeout(frame, FRAME);
     })();
   }
 
