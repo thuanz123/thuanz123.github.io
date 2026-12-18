@@ -1,7 +1,8 @@
 // Types the hobby words in the bio one after another, with the RGB-split layers in global.css
-// flickering while it types and each new letter showing as a random glyph before it settles.
-// After a short hold the word glitches out (scrambles and collapses) and the next word types
-// in. With reduced motion the words simply swap.
+// flickering while it types; each new letter shows as a look-alike symbol before it settles,
+// and a few already-typed letters glitch into look-alikes at random.
+// After a short hold the word glitches out (scrambles into random symbols and collapses) and
+// the next word types in. With reduced motion the words simply swap.
 (function () {
   var el = document.querySelector(".glitch-word");
   if (!el) return;
@@ -13,11 +14,42 @@
   var START = 600;       // ms before the first word starts typing
   var TYPE = 100;        // ms per typed letter
   var FLICKER = 50;      // ms a new letter shows as a random glyph
+  var CORRUPT = 0.3;     // chance per frame that a typed letter shows as a random glyph
+  var MAX_CORRUPT = 2;   // most typed letters glitched at once
   var HOLD = 800;        // ms the full word stays still
   var GLITCH = 450;      // ms of glitching out
   var GAP = 150;         // ms of empty space before the next word
   var FRAME = 40;        // ms per glitch frame
-  var GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@01";
+  var GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@01".split("");
+  var LOOKALIKES = {
+    a: ["@", "4", "\u03b1", "\u03bb", "\u2202"],
+    b: ["8", "\u00df", "6", "\u00fe"],
+    c: ["(", "\u00a2", "\u00a9", "<"],
+    d: ["\u2202", "\u00f0", "\u0111", "\u0257"],
+    e: ["3", "\u20ac", "\u03b5", "\u00a3", "\u00eb"],
+    f: ["\u0192", "\u03dd", "\u017f"],
+    g: ["9", "6", "\u011f", "\u0260"],
+    h: ["#", "\u0127", "\u043d", "\u0266"],
+    i: ["1", "!", "|", "\u00ef", "\u00a1"],
+    j: ["\u029d", "\u0249", "]"],
+    k: ["\u03ba", "\u0137", "\u029e"],
+    l: ["1", "|", "\u0142", "\u00a3"],
+    m: ["\u0271", "\u20a5", "\u043c", "\u028d"],
+    n: ["\u00f1", "\u03b7", "\u0438", "\u014b"],
+    o: ["0", "\u00f8", "\u03c3", "\u00f6", "\u00b0"],
+    p: ["\u03c1", "\u00fe", "\u00b6"],
+    q: ["9", "\u03c6", "\u024b"],
+    r: ["\u00ae", "\u044f", "\u027e", "\u0159"],
+    s: ["5", "$", "\u00a7", "\u015b"],
+    t: ["7", "+", "\u2020", "\u0167"],
+    u: ["\u00b5", "\u00fc", "\u03c5", "\u028a"],
+    v: ["\u221a", "\u03bd", "\u028b"],
+    w: ["\u03c9", "\u0448", "\u0175"],
+    x: ["\u00d7", "\u0436", "\u03c7"],
+    y: ["\u00a5", "\u00fd", "\u03b3", "\u0447"],
+    z: ["2", "\u017e", "\u0292"],
+    ".": ["\u00b7", "\u02d9", "\u00b0", ","]
+  };
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var index = 0;
 
@@ -26,24 +58,48 @@
     el.setAttribute("data-text", text);
   }
 
-  function randomGlyph() {
-    return GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+  function pick(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  // A symbol that still reads as the letter (leetspeak and look-alike letters), so the word
+  // stays readable while it types. Characters without look-alikes get a random glyph.
+  // Non-ASCII look-alikes are written as \u escapes so the file is plain ASCII.
+  function glyphFor(ch) {
+    var alikes = LOOKALIKES[ch.toLowerCase()];
+    return alikes ? pick(alikes) : pick(GLYPHS);
   }
 
   function typeIn(word, done) {
-    var i = 0;
+    var start = performance.now();
+    var length = word.length * TYPE;
     el.classList.add("is-glitching");
-    (function step() {
-      if (i >= word.length) { el.classList.remove("is-glitching"); done(); return; }
-      var typed = word.slice(0, i);
-      var ch = word.charAt(i);
-      i++;
-      if (ch === " ") { show(typed + ch); setTimeout(step, TYPE); return; }
-      show(typed + randomGlyph());
-      setTimeout(function () {
-        show(typed + ch);
-        setTimeout(step, TYPE - FLICKER);
-      }, FLICKER);
+    (function frame() {
+      var elapsed = performance.now() - start;
+      if (elapsed >= length) {
+        show(word);
+        el.classList.remove("is-glitching");
+        done();
+        return;
+      }
+      var typed = Math.floor(elapsed / TYPE) + 1;
+      var newest = elapsed % TYPE < FLICKER;
+      var corrupted = 0;
+      var out = "";
+      for (var i = 0; i < typed; i++) {
+        var ch = word.charAt(i);
+        if (ch === " ") { out += ch; continue; }
+        // The newest letter starts as a symbol; a few earlier letters glitch at random.
+        if ((i === typed - 1 && newest) ||
+            (corrupted < MAX_CORRUPT && Math.random() < CORRUPT)) {
+          out += glyphFor(ch);
+          if (i !== typed - 1) corrupted++;
+        } else {
+          out += ch;
+        }
+      }
+      show(out);
+      setTimeout(frame, FRAME);
     })();
   }
 
@@ -57,7 +113,7 @@
       var out = "";
       for (var i = 0; i < keep; i++) {
         var ch = word.charAt(i);
-        out += ch === " " || Math.random() < 0.3 ? ch : randomGlyph();
+        out += ch === " " || Math.random() < 0.3 ? ch : pick(GLYPHS);
       }
       show(out);
       if (t < 1) {
