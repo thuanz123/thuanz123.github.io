@@ -1,17 +1,22 @@
-// Cycles the hobby word in the bio with a glitch transition: the word holds, then its
-// characters scramble while the RGB-split layers in global.css flicker, and it resolves
-// into the next word. With reduced motion the words simply swap.
+// Types the hobby words in the bio one after another. Each new letter flickers as a random
+// glyph before it settles; after a short hold the word glitches out (scrambles and collapses
+// while the RGB-split layers in global.css flicker) and the next word types in.
+// With reduced motion the words simply swap.
 (function () {
   var el = document.querySelector(".glitch-word");
   if (!el) return;
 
   var words;
   try { words = JSON.parse(el.getAttribute("data-words")); } catch (e) { return; }
-  if (!words || words.length < 2) return;
+  if (!words || !words.length) return;
 
-  var HOLD = 2400;       // ms a word stays still
-  var GLITCH = 650;      // ms of scrambling between words
-  var FRAME = 45;        // ms per scramble frame
+  var START = 600;       // ms before the first word starts typing
+  var TYPE = 100;        // ms per typed letter
+  var FLICKER = 45;      // ms a new letter shows as a random glyph
+  var HOLD = 800;        // ms the full word stays still
+  var GLITCH = 450;      // ms of glitching out
+  var GAP = 150;         // ms of empty space before the next word
+  var FRAME = 40;        // ms per glitch frame
   var GLYPHS = "!<>-_\\/[]{}=+*^?#%&$@01";
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var index = 0;
@@ -25,43 +30,64 @@
     return GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
   }
 
-  function glitchTo(from, to, done) {
+  function typeIn(word, done) {
+    var i = 0;
+    (function step() {
+      if (i >= word.length) { done(); return; }
+      var typed = word.slice(0, i);
+      var ch = word.charAt(i);
+      i++;
+      if (ch === " ") { show(typed + ch); setTimeout(step, TYPE); return; }
+      show(typed + randomGlyph());
+      setTimeout(function () {
+        show(typed + ch);
+        setTimeout(step, TYPE - FLICKER);
+      }, FLICKER);
+    })();
+  }
+
+  function glitchOut(word, done) {
     var start = performance.now();
     el.classList.add("is-glitching");
     (function frame() {
       var t = Math.min((performance.now() - start) / GLITCH, 1);
-      var length = Math.round(from.length + (to.length - from.length) * t);
-      // Characters lock into the new word from left to right over the second half.
-      var settled = Math.floor(Math.max(0, t * 2 - 1) * to.length);
+      // The word holds its length for the first third, then collapses from the right.
+      var keep = Math.round(word.length * Math.min(1, (1 - t) * 1.5));
       var out = "";
-      for (var i = 0; i < length; i++) {
-        if (i < settled) out += to.charAt(i);
-        else if (to.charAt(i) === " ") out += " ";
-        else out += Math.random() < 0.25 ? (from.charAt(i) || randomGlyph()) : randomGlyph();
+      for (var i = 0; i < keep; i++) {
+        var ch = word.charAt(i);
+        out += ch === " " || Math.random() < 0.3 ? ch : randomGlyph();
       }
       show(out);
       if (t < 1) {
         setTimeout(frame, FRAME);
       } else {
-        show(to);
+        show("");
         el.classList.remove("is-glitching");
         done();
       }
     })();
   }
 
-  function next() {
-    var from = words[index];
+  function cycle() {
+    var word = words[index];
     index = (index + 1) % words.length;
-    var to = words[index];
-    if (reduced) {
-      show(to);
-      setTimeout(next, HOLD + GLITCH);
-    } else {
-      glitchTo(from, to, function () { setTimeout(next, HOLD); });
-    }
+    typeIn(word, function () {
+      setTimeout(function () {
+        glitchOut(word, function () { setTimeout(cycle, GAP); });
+      }, HOLD);
+    });
   }
 
-  show(words[0]);
-  setTimeout(next, HOLD);
+  if (reduced) {
+    show(words[0]);
+    setInterval(function () {
+      index = (index + 1) % words.length;
+      show(words[index]);
+    }, 2500);
+    return;
+  }
+
+  show("");
+  setTimeout(cycle, START);
 })();
