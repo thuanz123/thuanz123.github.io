@@ -6,7 +6,7 @@ pub:            "International Conference on Computer Vision (ICCV)"
 abstract: >-
   A security booth safeguards your privacy against malicious threats of DreamBooth by preventing it from synthesizing photo-realistic images of you.
 
-cover:          /assets/images/covers/anti_dreambooth.gif
+cover:          /assets/images/covers/anti_dreambooth.webp
 authors:
   - thanhlv*
   - haopt*

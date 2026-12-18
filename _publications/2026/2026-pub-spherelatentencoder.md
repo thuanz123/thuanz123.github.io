@@ -5,7 +5,7 @@ selected:       false
 pub:            "Conference on Neural Information Processing Systems (NeurIPS)"
 abstract: >-
   An efficient few-step image generator inspired by another recent work called Sphere Encoder.
-cover:          /assets/images/covers/spherelatentencoder.gif
+cover:          /assets/images/covers/spherelatentencoder.webp
 authors:
   - tungdt
   - thuannh
